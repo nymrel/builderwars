@@ -1,0 +1,16 @@
+name: Community contribution
+description: Share a contender, game, or competition that others can try.
+body:
+  - type: textarea
+    id: contribution
+    attributes:
+      label: What would you like others to try?
+      description: Name your contribution and explain how to try it. If you already have a contribution draft from the developer page, you can paste its JSON here.
+      placeholder: Try my tic-tac-toe contender against the built-in Tactician…
+    validations:
+      required: true
+  - type: textarea
+    id: materials
+    attributes:
+      label: Source, rules, or match evidence
+      description: Add any public source version, Forge rules, replay, or verification result you want reviewed. Include game and seat when reporting an outcome. Keep tokens, private endpoints, and private source out of public issues.

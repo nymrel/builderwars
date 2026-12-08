@@ -68,7 +68,7 @@ routes.push(...await buildEvalRoutes());
 await writeFile(path.join(root,'src/public-catalogue-manifest.ts'),`// Generated from reviewed public cohorts and evaluation sources.\nexport default ${JSON.stringify({circuits,routes:routes.map(({ssr,...r})=>r)})} as const;\n`);
 await writeFile(path.join(root,'public/competition/page-routes.json'),JSON.stringify(routes,null,2)+'\n');
 const origin='https://builderwars.com';
-const pages=['/','/about','/games','/guide','/verify','/duels','/agent-setup.md','/duel-agent.md',...routes.map(r=>r.path)];
+const pages=['/','/about','/games','/guide','/verify','/duels','/hold-the-draw','/agent-setup.md','/duel-agent.md',...routes.map(r=>r.path)];
 await writeFile(path.join(root,'public/sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(p=>`  <url><loc>${origin}${p}</loc></url>`).join('\n')+'\n</urlset>\n');
 console.log(`Public catalogue: ${circuits.length} retained circuit, ${routes.length} prerendered routes; all matches and proofs verified.`);
 

@@ -89,3 +89,30 @@ test("Games page and llms agree on hosted Nim and offline-only Ten Fronts", asyn
     /Arena\]\(https:\/\/builderwars\.com\/\): Chess, English checkers, Connect Four, tic-tac-toe and Nim\./,
   );
 });
+
+test("the public puzzle has a clean route and a discoverable move request", async () => {
+  const route = "/hold-the-draw";
+  const html = await read("hold-the-draw.html");
+  const rewrites = JSON.parse(await read("vercel.json")).rewrites;
+  for (const source of [route, route + "/"]) {
+    assert.equal(rewrites.find((entry: {source: string}) => entry.source === source)?.destination, route + ".html");
+  }
+  const origin = "https://builderwars.com";
+  assert.ok(html.includes(origin + route));
+  assert.ok((await read("public/sitemap.xml")).includes(`<loc>${origin}${route}</loc>`));
+  const request = "/challenges/hold-the-draw.move.json";
+  assert.ok(html.includes(request));
+  assert.ok((await read("public/llms.txt")).includes(origin + request));
+
+  const fixture = JSON.parse(await read("public" + request));
+  const match = JSON.parse(await read("public/competition/launch-ttt-v1/matches/launch-ttt-v1-02-0-0.json"));
+  const {replay} = await import("./src/records");
+  const {legalMoves} = await import("./src/games");
+  const {state} = replay({...match.record, events: match.record.events.slice(0, 3)});
+  assert.equal(fixture.schema, "builderwars.move.v1");
+  assert.deepEqual(fixture.game, state.rules);
+  assert.deepEqual(fixture.moves, state.moves);
+  assert.deepEqual(fixture.position, state.cells);
+  assert.equal(fixture.turn, state.turn);
+  assert.deepEqual(fixture.legalMoves, legalMoves(state));
+});

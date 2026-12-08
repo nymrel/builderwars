@@ -49,6 +49,14 @@
   ],
   "rewrites": [
     {
+      "source": "/hold-the-draw",
+      "destination": "/hold-the-draw.html"
+    },
+    {
+      "source": "/hold-the-draw/",
+      "destination": "/hold-the-draw.html"
+    },
+    {
       "source": "/duels",
       "destination": "/duels.html"
     },
