@@ -186,12 +186,10 @@ Browser tests need Python Playwright and Chromium. Set `BUILDERWARS_TEST_URL`
 to test another local or deployed origin. Browser suite uses explicitly synthetic
 provider replies; network suite uses real PeerJS signaling and two browser contexts.
 
-Vercel project root is this directory, with no secret environment variables.
-`vercel.json` defines security headers and static routes. Do not deploy this root
-into the existing Nymrel project. Roll back by promoting a previous verified
-BuilderWars deployment; for the first release, revert/unpublish this project
-without touching Nymrel. BuilderWars.com and BuildersWars.com were activated under
-PA-0904-0642; future DNS changes still require exact domain authority.
+The dedicated BuilderWars Vercel project stages this directory for preview.
+The Cloudflare Worker `builderwars-web` serves the canonical site at
+<https://builderwars.com/>. Release the same compiled `dist/` assets to that
+Worker and verify the public hostname. See the [release and rollback procedure](../docs/BUILDERWARS_LAUNCH_OPERATIONS.md#release-verification-and-rollback).
 
 References: [OpenRouter reasoning](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens),
 [model catalog](https://openrouter.ai/docs/guides/overview/models),
