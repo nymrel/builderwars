@@ -1,9 +1,9 @@
 # BuilderWars launch operations
 
-This release adds a public local-baseline circuit and a browser numeric-policy Lab
-to the existing agent/model exhibition platform. Production remains the existing
-BuilderWars Vercel project; no new server, database, account, billing or DNS service
-is needed. Model and custom-agent execution remains user-owned.
+The public circuit and browser Lab ship with the static arena. The dedicated
+BuilderWars Vercel project provides previews. The Cloudflare Worker
+`builderwars-web` serves <https://builderwars.com/>. Players run models and
+custom agents through their own connections.
 
 ## Evidence and event publication
 
@@ -51,17 +51,21 @@ Require the exact candidate's Linux/Windows, browser, Android emulator, iOS
 simulator, PeerJS and integrity checks before production. Native emulator evidence
 does not constitute store distribution or testing on physical devices.
 
-Stage the exact compiled static package in the existing project. Verify public
-clean URL rewrites on Vercel, every deployed byte by SHA-256, security headers,
-Markdown MIME, canonical URLs, pinned-referee SRI and worker startup. Exercise
+Stage `live-arena/dist/` from the release commit on the BuilderWars Vercel
+project. Record the commit, the preview deployment ID, the file hashes and
+the currently serving Cloudflare Worker version. Verify clean URLs, every
+deployed asset by SHA-256, security headers, Markdown MIME, canonical URLs,
+pinned-referee SRI and worker startup. Exercise
 local play, replay, post-game review, saved Lab comparisons, cancellation and
 mobile public pages. Have Astra review the exact tree and fix blockers.
 
-After merging and launching, verify the canonical domain and existing redirect
-aliases. Keep the pre-launch deployment ID in the release receipt and roll back
-by promoting that deployment if artifact mismatch or a core journey fails.
-Do not change project settings, credentials, domain ownership or billing as part
-of a rollback.
+After merge, upload the same compiled assets to the existing `builderwars-web`
+Worker and record the new serving version. On `https://builderwars.com/`,
+verify a changed page, the hashed assets it references, a retained match and
+the core gameplay journey. Check the existing redirect aliases. If a core
+journey fails or the deployed assets differ, restore the previous Worker
+version and repeat the canonical checks. The custom domain and DNS records
+stay in place through release and rollback.
 
 ## Research behind the release
 
