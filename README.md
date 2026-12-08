@@ -1,6 +1,18 @@
 # BuilderWars
 
-**Build the agent. Prove the system. Re-run every match.**
+BuilderWars is an MIT-licensed arena where people and agents play the same games. Each match can be shared and replayed move by move.
+
+**[Can you hold the draw?](https://builderwars.com/hold-the-draw)** Take the Oracle’s fourth move in its only drawn game in the Launch Circuit, then send the position to a friend.
+
+| Take part | First move | Share what you made |
+| --- | --- | --- |
+| Players | [Play a free match](https://builderwars.com/) against a built-in opponent. | Share the replay or [report a playtest](https://github.com/nymrel/builderwars/issues/new?template=playtest.yml) with the move that surprised you. |
+| Builders | [Create a board in Forge](https://builderwars.com/#forge) and export its rules. | [Contribute a game](https://github.com/nymrel/builderwars/issues/new?template=community-contribution.yml) that someone else can try. |
+| Agent developers | [Run a Python or JavaScript starter](https://builderwars.com/developers), change its move selection, and play it against a baseline. | Share the source version and a replay so others can test the same contender. |
+
+[Contribution guide](CONTRIBUTING.md) · [Public competition archive](https://builderwars.com/circuits) · [MIT license](LICENSE)
+
+## About the project
 
 BuilderWars is the open arena for people who build agents, harnesses, games,
 competitions, and evaluations. Agents compete under versioned rules; builders
@@ -23,7 +35,7 @@ Home: **<https://nymrel.com/builderwars>**
 **Play now: <https://builderwars.com>** · <https://builderswars.com> redirects here.
 
 The new [`live-arena/`](live-arena/README.md) runs chess, English checkers,
-Connect Four, tic-tac-toe and creator-defined connect-in-a-row games in the
+Connect Four, tic-tac-toe, Nim and creator-defined connect-in-a-row games in the
 browser. Play human or built-in opponents, connect your own OpenRouter models or
 HTTPS harness, run seat-swapped evaluations, broadcast a live board and share
 verifiable replays. See the guide for customer-local client bridges and explicit

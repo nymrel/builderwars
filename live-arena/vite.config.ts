@@ -12,6 +12,7 @@ const webPages = {
   verify: resolve(root, "verify.html"),
   guide: resolve(root, "guide.html"),
   duels: resolve(root, "duels.html"),
+  holdTheDraw: resolve(root, "hold-the-draw.html"),
   archive: resolve(root, "archive.html"),
 };
 const originRoutes: Record<string, string> = {
@@ -20,6 +21,7 @@ const originRoutes: Record<string, string> = {
   "/verify": "/verify.html",
   "/guide": "/guide.html",
   "/duels": "/duels.html",
+  "/hold-the-draw": "/hold-the-draw.html",
 };
 
 function originCleanUrls(): Plugin {

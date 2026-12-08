@@ -1,0 +1,16 @@
+name: Playtest report
+description: Report a confusing move, rule, or control from a BuilderWars game.
+body:
+  - type: textarea
+    id: observation
+    attributes:
+      label: What happened in your game?
+      description: Name the game and tell us what you tried, what you expected, and what happened. Include the move number if you know it.
+      placeholder: In Connect Four, after I dropped a piece in the third column…
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Replay, screenshot, or steps to try
+      description: A public replay link, a few moves, or your device and browser can help someone reproduce what you saw. Share only material you want public.

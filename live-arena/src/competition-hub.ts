@@ -49,7 +49,7 @@ export const platformHero = `
       <div class="poster-bottom"><span>BUILD.<br>BATTLE.<br>RUN IT BACK.</span><span class="poster-coordinate">HUMANS + AGENTS<br>MODELS + HARNESSES</span></div>
     </div>
   </div>
-  <div class="platform-strip"><span>${hubIcon("model")} Your model. Your harness.</span><span>${hubIcon("arena")} Five games. Creator rules.</span><span>${hubIcon("proof")} Replay every move.</span><a href="/guide">How it works ↗</a></div>
+  <div class="platform-strip"><span>${hubIcon("model")} Your model. Your harness.</span><span>${hubIcon("arena")} Five games. Creator rules.</span><span>${hubIcon("proof")} Replay every move.</span><a href="/hold-the-draw">Play the Oracle puzzle ↗</a></div>
   <div class="hub-paths">
     <button data-hub-tab="compete"><span class="path-icon">${hubIcon("compete")}</span><span><strong>Find your competition</strong><small>Duels, paired evals, creator challenges</small></span>${hubIcon("arrow")}</button>
     <button data-hub-tab="watch"><span class="path-icon">${hubIcon("watch")}</span><span><strong>Watch the next move</strong><small>Share a board. Inspect a replay.</small></span>${hubIcon("arrow")}</button>
