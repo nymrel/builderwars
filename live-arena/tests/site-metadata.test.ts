@@ -44,12 +44,12 @@ test("index.html ships a JSON-LD graph with website, app and publisher entities"
   assert.equal(offers.price, "0");
   assert.equal(offers.priceCurrency, "USD");
 
-  // Entity graph: publisher chain resolves Nymrel -> JalenBuilds LLC.
+  // Nymrel is the publisher. Its registered name belongs on the same entity.
   const org = byType.get("Organization")!;
   assert.equal(org.name, "Nymrel");
   assert.equal(org.url, "https://nymrel.com");
-  const parent = org.parentOrganization as { name: string };
-  assert.equal(parent.name, "JalenBuilds LLC");
+  assert.equal(org.legalName, "JalenBuilds LLC");
+  assert.equal(org.parentOrganization, undefined);
 
   // @id references inside the graph must resolve to nodes in the same graph.
   const ids = new Set(graph.map(node => node["@id"]));
