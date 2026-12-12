@@ -25,14 +25,15 @@ test("the home document explains first play before the arena mounts", async () =
   }
 });
 
-test("origin pages name BuilderWars, Nymrel, and JalenBuilds LLC", async () => {
+test("origin pages use the product and publisher names in visible copy", async () => {
   for (const page of pages) {
     const html = await read(page);
     assert.match(html, /BuilderWars/);
     assert.match(html, /Nymrel/);
-    assert.match(html, /JalenBuilds LLC/);
+    assert.match(html, /"legalName": "JalenBuilds LLC"/);
+    assert.doesNotMatch(html.split("<body")[1], /JalenBuilds LLC/i);
     assert.match(html, /contact@jalenbuilds.com/);
-    assert.match(html, /parentOrganization/);
+    assert.doesNotMatch(html, /parentOrganization/);
     assert.match(html, /canonical" href="https:\/\/builderwars.com\//);
     assert.match(html, /class="origin"/);
     assert.match(html, /href="\/"/);
