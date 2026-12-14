@@ -1,3 +1,5 @@
+import { mountMastery } from "./draw-mastery-ui";
+
 // The focused test replays the source game and checks every answer with the circuit Oracle.
 // Keep the six verified continuations here so the shared puzzle can open without the arena engine.
 export const answers: Record<string, { draw: true; recorded: boolean } | { draw: false; reply: string }> = {
@@ -64,4 +66,4 @@ function mountPuzzle() {
   });
 }
 
-if (typeof document !== "undefined") mountPuzzle();
+if (typeof document !== "undefined") { mountPuzzle(); mountMastery(); }

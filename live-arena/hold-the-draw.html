@@ -60,11 +60,38 @@
       <p id="share-status" role="status"></p>
       <input id="share-url" aria-label="Puzzle link to copy" readonly hidden>
       <div class="more">
+        <a href="#mastery">Practice four stages</a>
         <a href="/matches/launch-ttt-v1-02-0-0">Watch the original draw</a>
         <a href="/developers">Build a contender</a>
         <a href="/challenges/hold-the-draw.move.json" download>Get the agent move request (JSON)</a>
       </div>
     </div>
+    <section id="mastery" class="mastery" aria-labelledby="mastery-heading">
+      <p class="eyebrow">Learn · Practice · Combine · Master</p>
+      <h2 id="mastery-heading">See the threat. Find your move.</h2>
+      <p>Build up to the Oracle’s position through four replayable stages. Standard tic-tac-toe, fixed boards, no timer. Every move is yours.</p>
+      <p id="mastery-progress" role="status">0 of 4 stages completed.</p>
+      <button type="button" id="mastery-launch" class="primary">Play four stages</button>
+      <noscript><p>Enable JavaScript to play the four-stage challenge.</p></noscript>
+      <div id="mastery-workspace" hidden>
+        <label for="mastery-stage">Choose a stage</label>
+        <select id="mastery-stage"></select>
+        <p id="mastery-objective"></p>
+        <label class="mastery-coaching"><input id="mastery-coaching" type="checkbox" checked> Show coaching</label>
+        <p id="mastery-hint" class="mastery-hint"></p>
+        <h3 id="mastery-round"></h3>
+        <div id="mastery-board" class="board" role="group" aria-label="Practice position. Choose an empty square." aria-describedby="mastery-objective mastery-round"></div>
+        <p id="mastery-result" role="status" aria-live="polite"></p>
+        <div class="action-row">
+          <button type="button" id="mastery-start" class="primary">Play this stage</button>
+          <button type="button" id="mastery-next" hidden>Next stage</button>
+        </div>
+        <p id="mastery-attempts"></p>
+        <p id="mastery-storage" role="status"></p>
+        <button type="button" id="mastery-reload" hidden>Reload saved progress</button>
+        <button type="button" id="mastery-clear">Clear saved progress</button>
+      </div>
+    </section>
   </main>
   <script type="module" src="/src/hold-the-draw.ts"></script>
 </body>
