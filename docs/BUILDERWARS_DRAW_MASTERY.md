@@ -54,13 +54,15 @@ played or remote competitive submissions.
 
 Missing or denied storage leaves practice usable in the tab and shows that
 saving is unavailable or unconfirmed. Unfamiliar versions/builds and malformed
-records remain untouched until explicit clearing. Each write checks the saved
+records remain untouched until explicit clearing. Each normal write checks the saved
 value against the one read by this tab. An observed change from another tab
 stops further writes and offers explicit adoption of the saved version. This
 is conflict detection, not atomic multi-tab synchronization. There is no
-account merge or cross-device recovery contract. Clear affects only this
-practice key; other matches and model practice memory are separate. Failed
-removal never claims successful deletion.
+account merge or cross-device recovery contract. Clear is a separately
+confirmed reset of the current saved practice key. It can remove progress
+saved by another tab since this tab last read it; it has no stale-reset guard.
+Other matches and model practice memory are separate. Failed removal never
+claims successful deletion.
 
 ## Verification on 2026-12-14
 
@@ -89,6 +91,13 @@ Referee implementation and retained circuit bytes are unchanged.
   observed. The local run used the installed Chromium headless shell revision
   1194 through Python Playwright 1.62.0; it does not replace the hosted pinned
   browser matrix or physical-device testing.
+
+The independent review follow-up registers page-error monitoring on every
+browser context before any page is created, including the second tab,
+desktop/forced-colors page and denied-storage page. Repeating the same browser
+acceptance after this test-only change passed with zero page errors or external
+requests. The follow-up also clarifies the deliberately confirmed Clear
+behavior above; runtime game and persistence behavior are unchanged.
 
 Reproduce the focused checks from `live-arena`:
 

@@ -16,6 +16,7 @@ with sync_playwright() as p:
     errors, external = [], []
 
     def track(context):
+        context.on("page", lambda page: page.on("pageerror", lambda error: errors.append(str(error))))
         def guard(route):
             if urlsplit(route.request.url).netloc != urlsplit(BASE).netloc:
                 external.append(route.request.url)
@@ -27,7 +28,6 @@ with sync_playwright() as p:
 
     context = track(browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True))
     page = context.new_page()
-    page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(BASE + "/hold-the-draw")
     # Original shared puzzle and its alternatives remain usable.
     page.locator('[data-cell="a3"]').tap()
