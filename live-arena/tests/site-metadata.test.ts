@@ -9,9 +9,9 @@ const root = join(here, "..");
 
 const html = readFileSync(join(root, "index.html"), "utf8");
 
-function meta(attr: "name" | "property", key: string): string | null {
-  const re = new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`);
-  const m = html.match(re);
+function meta(attr: "name" | "property", key: string, source = html): string | null {
+  const re = new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]*)"`);
+  const m = source.match(re);
   return m ? m[1] : null;
 }
 
@@ -77,6 +77,26 @@ test("index.html social metadata points at a real og image", () => {
   const height = png.readUInt32BE(20);
   assert.equal(width, 1200);
   assert.equal(height, 630);
+});
+
+test("the guide shares its own title and description with the arena's large preview image", () => {
+  const guide = readFileSync(join(root, "guide.html"), "utf8");
+  const og = (key: string) => meta("property", "og:" + key, guide);
+  const twitter = (key: string) => meta("name", "twitter:" + key, guide);
+  const title = guide.match(/<title>([^<]+)<\/title>/)?.[1];
+  assert.ok(title);
+  assert.equal(og("url"), ORIGIN + "/guide");
+  assert.equal(og("title"), title);
+  assert.equal(twitter("title"), title);
+  assert.ok(og("description"));
+  assert.equal(twitter("description"), og("description"));
+  assert.equal(og("image"), meta("property", "og:image"));
+  assert.equal(og("image:width"), "1200");
+  assert.equal(og("image:height"), "630");
+  assert.ok(og("image:alt"));
+  assert.equal(twitter("card"), "summary_large_image");
+  assert.equal(twitter("image"), og("image"));
+  assert.equal(twitter("image:alt"), og("image:alt"));
 });
 
 test("canonical, og:url and sitemap origin stay aligned", () => {
