@@ -290,7 +290,11 @@ footer a { margin-left: 14px; }
   .toplinks a { display: none; }
   .sidebar { position: sticky; top: 0; z-index: 5; border: 0; border-bottom: 1px solid var(--line); background: #151514; padding: 6px 14px; }
   .sidebar nav { display: flex; flex-direction: row; justify-content: flex-start; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-  .sidebar nav button { flex-shrink: 0; white-space: nowrap; padding: 10px 12px; font-size: 12px; gap: 8px; min-height: 42px; }
+  .sidebar nav button { flex-shrink: 0; white-space: nowrap; padding: 10px 12px; font-size: .875rem; gap: 8px; min-height: 44px; }
+  .board-toolbar button, .game-tabs button { min-width: 44px; min-height: 44px; font-size: .875rem; }
+  .match-top { flex-wrap: wrap; row-gap: 4px; }
+  .match-top #match-status, .match-top strong, .notice { font-size: .875rem; }
+  .match-top #ply { font-size: .75rem; letter-spacing: .05em; }
   .sidebar nav svg { height: 17px; width: 17px; }
   .nav-label, .nav-divider, .sidebar-bottom, .sidebar-manifesto { display: none; }
   main { padding: 32px 24px 20px; }
@@ -352,13 +356,11 @@ footer a { margin-left: 14px; }
   .arena-section-heading .eyebrow { font-size: 8px; }
   .format-label { font-size: 8px; }
   .game-tabs { margin-bottom: 20px; padding-bottom: 12px; }
-  .game-tabs button { font-size: 11px; padding: 9px 11px; }
+  .game-tabs button { padding: 9px 11px; }
   .arena-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .board-toolbar button { font-size: 10px; min-height: 40px; }
   .match-panel { padding: 18px; }
   .match-top > span:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
-  .match-top { font-size: 10px; }
-  .match-top #ply { font-size: 8px; }
+  .match-top { font-size: .875rem; }
   .telemetry { gap: 8px; }
   .telemetry span { font-size: 7px; letter-spacing: .2px; }
   .hub-page-heading { padding-top: 6px; margin-bottom: 27px; }
@@ -396,7 +398,8 @@ footer a { margin-left: 14px; }
 /* Keep every destination visible and touch-sized on small phones. */
 @media (max-width: 650px) {
   .sidebar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; overflow: visible; }
-  .sidebar nav button { flex-direction: column; justify-content: center; gap: 5px; min-height: 50px; padding: 7px 2px; font-size: 10px; min-width: 0; letter-spacing: -.15px; }
+  .sidebar nav button { flex-direction: column; justify-content: center; gap: 5px; min-height: 50px; padding: 7px 2px; min-width: 0; letter-spacing: -.15px; white-space: normal; overflow-wrap: anywhere; }
+  .sidebar nav :is([data-tab="duel"], [data-tab="lab"], [data-tab="academy"]) { grid-column: span 2; }
   .sidebar nav svg { width: 17px; height: 17px; }
 }
 .competition-playground { border-top:1px solid #3d342c; padding-top:35px; margin:35px 0; }
