@@ -29,5 +29,6 @@ export function cellName(index: number, state: GameState): string {
   const names = state.rules.kind === "chess" ? chessPieceNames
     : state.rules.kind === "checkers" ? checkersPieceNames
     : discNames;
-  return `${square(index, state)}, ${piece ? names[piece] || "occupied" : "empty"}`;
+  const name = piece && Object.hasOwn(names, piece) ? names[piece] : "occupied";
+  return `${square(index, state)}, ${piece ? name : "empty"}`;
 }

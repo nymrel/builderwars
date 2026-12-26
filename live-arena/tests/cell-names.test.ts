@@ -36,6 +36,8 @@ test("disc games name both players' discs, including forged boards", () => {
 
 test("an unknown token is announced as occupied, never leaked", () => {
   const state = createGame(RULES.tictactoe);
-  state.cells[0] = "zz";
-  assert.equal(cellName(0, state), `${square(0, state)}, occupied`);
+  for (const token of ["zz", "constructor"]) {
+    state.cells[0] = token;
+    assert.equal(cellName(0, state), `${square(0, state)}, occupied`, token);
+  }
 });
