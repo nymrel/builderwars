@@ -173,7 +173,17 @@ with sync_playwright() as p:
     # Clipboard failure is visible rather than silently claiming a copy succeeded.
     page.evaluate("Object.defineProperty(navigator.clipboard, 'writeText', {value: async () => {throw new Error('Clipboard denied')}})")
     page.locator("#share").click()
-    page.wait_for_function("() => document.querySelector('#notice').textContent.includes('Clipboard denied')")
+    manual = page.locator("#manual-share-value")
+    manual.wait_for()
+    fallback = parse_qs(urlparse(manual.input_value()).fragment)["replay"][0]
+    public_data = gzip.decompress(base64.urlsafe_b64decode(fallback + "=" * (-len(fallback) % 4))).decode()
+    assert "test/model" in public_data
+    assert "PRIVATE" not in public_data and "endpoint" not in public_data
+    assert all(not agent["strategy"] and not agent.get("key") for agent in json.loads(public_data)["agents"])
+    assert manual.evaluate("(el) => el.readOnly && el.selectionStart === 0 && el.selectionEnd === el.value.length")
+    assert page.evaluate("navigator.clipboard.readText()") == setup_url
+    page.keyboard.press("Escape")
+    manual.wait_for(state="detached")
     assert not errors, errors
     browser.close()
 print("PASS: PNG result, sanitized replay/caption, clean recipient replay/runback/human game, model setup with no execution, clipboard failure, 320px layout")

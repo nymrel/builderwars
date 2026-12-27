@@ -130,8 +130,9 @@ async function copyOrNativeShare(text: string, copiedMessage: string, kind?: Sha
   if (isNativeApp) {
     ensureDeviceReady();
     if (running || pending || seriesRemaining) stop("Paused for sharing");
-    notify(transferMessage(await fileTransfer.shareText(text)));
-    return "native";
+    const outcome = await fileTransfer.shareText(text);
+    notify(transferMessage(outcome));
+    return outcome;
   }
   return copyPublicText(text, copiedMessage, kind);
 }

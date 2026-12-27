@@ -1,5 +1,5 @@
 export type ShareKind = "replay" | "caption" | "setup" | "watch";
-export type ShareOutcome = "copied" | "manual" | "native";
+export type ShareOutcome = "copied" | "manual" | import("./file-transfer").TransferOutcome;
 
 const prompts: Record<ShareKind, [string,string]> = {
   replay: ["Replay link", "This link includes public names, model labels and moves. Strategies, comments, keys and endpoints stay out of it."],
