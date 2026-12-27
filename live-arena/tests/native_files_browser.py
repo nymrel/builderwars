@@ -157,6 +157,12 @@ with sync_playwright() as p:
     page.locator("#export-package").click()
     expect(page.locator("#notice")).to_contain_text("Sharing cancelled")
     assert page.evaluate("__files.cache.size") == before
+    page.locator("nav [data-tab=duel]").click()
+    page.locator("#duel-assistant").click()
+    page.locator("#duel-help-copy").click()
+    expect(page.locator("#duel-help-status")).to_contain_text("Sharing cancelled")
+    page.keyboard.press("Escape")
+    page.locator("nav [data-tab=arena]").click()
     page.evaluate("__files.outcome='error'")
     page.locator("#export-package").click()
     expect(page.locator("#notice")).to_contain_text("could not confirm a handoff")

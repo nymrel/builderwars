@@ -1,3 +1,5 @@
+import { cellName } from "./cell-names";
+import { showManualShare, type ShareKind, type ShareOutcome } from "./manual-share";
 import "./style.css";
 import "./competition.css";
 import "./launch.css";
@@ -111,12 +113,28 @@ function exportJson(name: string, value: unknown, kind: ExportKind) {
   // Serialize now, before a native share sheet can pause or mutate the match.
   return exportPublicFile(name, new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }), kind);
 }
-async function copyOrNativeShare(text: string, copiedMessage: string) {
+async function copyPublicText(text: string, copiedMessage: string, kind?: ShareKind): Promise<ShareOutcome> {
+  try {
+    await navigator.clipboard.writeText(text);
+    notify(copiedMessage);
+    return "copied";
+  } catch {
+    // Duel invitations and assistant prompts already have dedicated inline controls.
+    if (!kind) throw Error("Copy unavailable.");
+    showManualShare(text, kind);
+    notify("Automatic copy is unavailable. Use the manual copy option.");
+    return "manual";
+  }
+}
+async function copyOrNativeShare(text: string, copiedMessage: string, kind?: ShareKind): Promise<ShareOutcome> {
   if (isNativeApp) {
     ensureDeviceReady();
     if (running || pending || seriesRemaining) stop("Paused for sharing");
-    notify(transferMessage(await fileTransfer.shareText(text)));
-  } else { await navigator.clipboard.writeText(text); notify(copiedMessage); }
+    const outcome = await fileTransfer.shareText(text);
+    notify(transferMessage(outcome));
+    return outcome;
+  }
+  return copyPublicText(text, copiedMessage, kind);
 }
 const esc = (s: unknown) =>
   String(s).replace(
@@ -348,7 +366,7 @@ async function shareSetup() {
   if (currentExhibition) { notify("Configure a new match to share a setup. An exhibition file is not a provider connection or an engine configuration."); return; }
   try {
     const encoded = encodeSetup(makeSetup(record, currentLimits?.moveLimit ?? numberInput("move-limit", 2, 400), currentLimits?.maxTokens ?? numberInput("max-tokens", 256, 16384)));
-    await copyOrNativeShare(`${publicLinkOrigin(location.origin)}/#setup=${encoded}`, "Setup link copied. Opening it shows a preview and never starts model calls. Keys, prompts and harness addresses are excluded.");
+    await copyOrNativeShare(`${publicLinkOrigin(location.origin)}/#setup=${encoded}`, "Setup link copied. Opening it shows a preview and never starts model calls. Keys, prompts and harness addresses are excluded.", "setup");
   } catch (error) { notify((error as Error).message); }
 }
 $("export").insertAdjacentHTML("afterend", '<button id="share-setup-settings">Share current setup</button>');
@@ -376,7 +394,7 @@ $("copy-caption").onclick = async () => {
     check();
     if (encoded.length > 60000) throw Error("Replay is too large for a link. Download match JSON instead.");
     const caption = `BuilderWars: ${summary.title} in ${summary.record.rules.name} (${summary.plies} plies).\nExhibition; rules replayed, model identity/execution not attested.\nReplay and try a free rematch: ${publicLinkOrigin(location.origin)}/#replay=${encoded}`;
-    await copyOrNativeShare(caption, "Result caption and replay link copied. Review before posting; no post has been published.");
+    await copyOrNativeShare(caption, "Result caption and replay link copied. Review before posting; no post has been published.", "caption");
   } catch (error) { notify((error as Error).message); }
 };
 $("quickplay").title = "Start a new game with two free built-in opponents. No model calls.";
@@ -890,20 +908,6 @@ const glyphs: Record<string, string> = {
   bn: "♞",
   bp: "♟",
 };
-const chessPieceNames: Record<string, string> = {
-  wk: "white king",
-  wq: "white queen",
-  wr: "white rook",
-  wb: "white bishop",
-  wn: "white knight",
-  wp: "white pawn",
-  bk: "black king",
-  bq: "black queen",
-  br: "black rook",
-  bb: "black bishop",
-  bn: "black knight",
-  bp: "black pawn",
-};
 function render() {
   refreshReadinessTargets();
   const active = document.activeElement as HTMLElement | null;
@@ -969,10 +973,7 @@ function render() {
           : p
             ? `<span class="disc ${p.toLowerCase() === "w" ? "white" : "black"}">${p === p.toUpperCase() ? "♛" : ""}</span>`
             : "";
-      const accessibleName = state.rules.kind === "chess"
-        ? `${coord}, ${p ? chessPieceNames[p] || "occupied" : "empty"}`
-        : `${coord} ${p || "empty"}`;
-      return `<button data-cell="${i}" class="cell ${(Math.floor(i / cols) + (i % cols)) % 2 ? "dark" : "light"} ${selected === i ? "selected" : ""} ${highlight ? "last" : ""} ${target ? "target" : ""}" aria-label="${esc(accessibleName)}" aria-disabled="${spectating || pending || state.over || agents[state.turn].kind !== "human"}">${piece}<span class="coord">${coord}</span></button>`;
+      return `<button data-cell="${i}" class="cell ${(Math.floor(i / cols) + (i % cols)) % 2 ? "dark" : "light"} ${selected === i ? "selected" : ""} ${highlight ? "last" : ""} ${target ? "target" : ""}" aria-label="${esc(cellName(i, state))}" aria-disabled="${spectating || pending || state.over || agents[state.turn].kind !== "human"}">${piece}<span class="coord">${coord}</span></button>`;
     })
     .join("");
   document
@@ -2004,7 +2005,7 @@ async function shareReplay() {
       );
     const link = `${publicLinkOrigin(location.origin)}/#replay=${encoded}`;
     await copyOrNativeShare(link,
-      "Replay link copied. Public names, model labels and moves are included; strategies, comments, keys and endpoints are excluded.",
+      "Replay link copied. Public names, model labels and moves are included; strategies, comments, keys and endpoints are excluded.", "replay",
     );
   } catch (e) {
     notify((e as Error).message);
@@ -2286,9 +2287,8 @@ async function goLive() {
       $("broadcast-status").textContent =
         "Broadcast started. Keep this tab open for viewers.";
     }
-    await navigator.clipboard.writeText(broadcastLink);
-    notify(
-      "Live spectator link copied. Connection metadata, public strategies and moves are shared; keys stay in this tab.",
+    await copyPublicText(broadcastLink,
+      "Live spectator link copied. Connection metadata, public strategies and moves are shared; keys stay in this tab.", "watch",
     );
   } catch (e) {
     notify((e as Error).message);

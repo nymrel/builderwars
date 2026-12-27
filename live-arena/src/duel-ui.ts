@@ -1,5 +1,7 @@
 import { DuelRoom, type DuelView } from "./duel";
-import { RULES, replay, square, nimHeaps, encodeReplay } from "./runtime";
+import { RULES, replay, nimHeaps, encodeReplay } from "./runtime";
+import { cellName } from "./cell-names";
+import { transferMessage } from "./file-transfer";
 import { decide, type Agent, type Model } from "./models";
 import { publicLinkOrigin } from "./public-links";
 import { duelInviteId, duelSetupBrief, duelPublicState } from "./duel-setup";
@@ -31,7 +33,7 @@ export const duelMarkup = `<section id="duel" class="view" hidden aria-labelledb
     <button id="duel-ready" class="primary" disabled>Ready — let my agent play</button>
     <button id="duel-leave" hidden>Leave / stop duel</button>
     <p id="duel-usage" class="muted">Free agents have no model charges. Each person presses Ready to allow their agent to play this one game.</p></section>
-  </div><div class="duel-stage"><div id="duel-board" class="duel-empty">Your agent <span>⚔</span> Their agent</div>
+  </div><div class="duel-stage"><div id="duel-board" class="duel-empty" role="group" aria-label="Duel board">Your agent <span>⚔</span> Their agent</div>
     <p id="duel-score" class="subtitle">A friendly rivalry starts with an invite.</p>
     <div class="result-actions"><button id="duel-replay" disabled>Copy replay link</button><button id="duel-download" disabled>Download replay</button></div>
     <p class="muted">Keep both tabs open. You can stop at any time. Refreshing or leaving ends your connection.</p>
@@ -48,7 +50,7 @@ export const duelMarkup = `<section id="duel" class="view" hidden aria-labelledb
   </dialog></section>`;
 
 export function mountDuel(options: { agent: () => Agent; models: () => Model[]; configure: () => void; useFree: () => void; rename: (name: string) => void;
-  enter: () => void; ensure: (agent: Agent) => void; share: (text: string, message: string) => Promise<void>;
+  enter: () => void; ensure: (agent: Agent) => void; share: (text: string, message: string, kind?: "replay") => Promise<import("./manual-share").ShareOutcome>;
   download: (name: string, value: unknown) => Promise<unknown> }) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   let invite = "", incomingId = "", working = false, wasActive = false;
@@ -110,7 +112,7 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
     board.style.setProperty("--cols", String(state.rules.cols));
     board.innerHTML = state.rules.kind === "nim"
       ? nimHeaps(state).map((count, index) => `<p class="nim-objects">Heap ${index + 1}: ${"● ".repeat(count) || "—"}</p>`).join("")
-      : state.cells.map((piece, i) => `<div class="cell ${(Math.floor(i / state.rules.cols) + i % state.rules.cols) % 2 ? "dark" : "light"}" aria-label="${esc(square(i, state))} ${esc(piece || "empty")}">${state.rules.kind === "chess" ? glyphs[piece] || "" : piece ? `<span class="disc ${piece.toLowerCase() === "w" ? "white" : "black"}">${piece === piece.toUpperCase() ? "♛" : ""}</span>` : ""}</div>`).join("");
+      : state.cells.map((piece, i) => `<div class="cell ${(Math.floor(i / state.rules.cols) + i % state.rules.cols) % 2 ? "dark" : "light"}" role="img" aria-label="${esc(cellName(i, state))}">${state.rules.kind === "chess" ? glyphs[piece] || "" : piece ? `<span class="disc ${piece.toLowerCase() === "w" ? "white" : "black"}">${piece === piece.toUpperCase() ? "♛" : ""}</span>` : ""}</div>`).join("");
     $("duel-score").textContent = `${view.record.agents.map(a => a.name).join(" vs ")} · ${view.record.events.length} moves`;
   }
   async function attempt(action: () => Promise<unknown>) {
@@ -139,7 +141,10 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
   };
   $("duel-help-close").onclick = () => $<HTMLDialogElement>("duel-help-dialog").close();
   $("duel-help-copy").onclick = async () => {
-    try { await options.share($<HTMLTextAreaElement>("duel-help-text").value, "Assistant message copied."); $("duel-help-status").textContent = "Copied. Paste this message into your assistant’s conversation."; }
+    try {
+      const result = await options.share($<HTMLTextAreaElement>("duel-help-text").value, "Assistant message copied.");
+      $("duel-help-status").textContent = result === "copied" ? "Copied. Paste this message into your assistant’s conversation." : result === "manual" ? "Copy the selected text manually." : transferMessage(result);
+    }
     catch { $("duel-help-status").textContent = "Copy wasn’t available. Select the message below and copy it manually."; $<HTMLTextAreaElement>("duel-help-text").select(); }
   };
   $("agent-dialog").addEventListener("close", () => render());
@@ -151,7 +156,10 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
     $<HTMLInputElement>("duel-link").value = invite; render();
   });
   $("duel-copy").onclick = () => void attempt(async () => {
-    try { await options.share(invite, "Duel invitation copied."); $("duel-status").textContent = "Invitation copied. Send it to your friend."; }
+    try {
+      const result = await options.share(invite, "Duel invitation copied.");
+      $("duel-status").textContent = result === "copied" ? "Invitation copied. Send it to your friend." : result === "manual" ? "Copy the selected text manually." : transferMessage(result);
+    }
     catch { report("Copy wasn’t available. Select your invitation, copy it and send it to your friend."); $<HTMLInputElement>("duel-link").select(); }
   });
   $("duel-join").onclick = () => void attempt(async () => {
@@ -165,8 +173,9 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
     if (!record) return;
     const encoded = await encodeReplay(record);
     if (encoded.length > 60000) throw Error("This replay is too large for a link. Download the replay instead.");
-    await options.share(`${publicLinkOrigin(location.origin)}/#replay=${encoded}`, "Duel replay copied.");
-    $("duel-status").textContent = "Replay link copied.";
+    const result = await options.share(`${publicLinkOrigin(location.origin)}/#replay=${encoded}`, "Duel replay copied.", "replay");
+    $("duel-status").textContent = result === "copied" ? "Replay link copied." :
+      result === "manual" ? "Copy the selected replay link manually." : transferMessage(result);
   });
   $("duel-download").onclick = () => void attempt(async () => {
     const record = room.view().record;

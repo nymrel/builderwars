@@ -51,6 +51,12 @@ with sync_playwright() as p:
         assert h.locator("#duel-score").inner_text() == g.locator("#duel-score").inner_text()
         assert "Dawn challenger" in g.locator("#duel-score").inner_text()
         expect(g.locator("#duel-board .cell")).to_have_count(9)
+        pieces = g.get_by_role("group", name="Duel board").get_by_role("img")
+        expect(pieces).to_have_count(9)
+        spoken = [piece.get_attribute("aria-label") for piece in pieces.all()]
+        assert all(name.endswith((", white disc", ", black disc", ", empty")) for name in spoken)
+        assert any(name.endswith(", white disc") for name in spoken)
+        assert any(name.endswith(", black disc") for name in spoken)
         assert g.evaluate("document.documentElement.scrollWidth <= innerWidth"), "mobile overflow"
         Path("output/duels").mkdir(parents=True, exist_ok=True)
         h.screenshot(path="output/duels/desktop.png", full_page=True)
