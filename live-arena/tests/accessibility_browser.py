@@ -1,6 +1,7 @@
 """Keyboard-only setup and board play, focus continuity, and a touch finish."""
 import os
 import json
+import re
 from pathlib import Path
 from contextlib import ExitStack
 from urllib.parse import urlparse
@@ -275,6 +276,9 @@ with sync_playwright() as p, ExitStack() as cleanup:
                 page.locator(f'[data-seat="{seat}"]').click()
                 page.locator("#agent-kind").select_option("human")
                 page.locator("#agent-form button[type=submit]").click()
+            if game == "checkers":
+                expect(page.locator("#board").get_by_role("button", name=re.compile(r"^[a-h][1-8], black man$"))).to_have_count(12)
+                expect(page.locator("#board").get_by_role("button", name=re.compile(r"^[a-h][1-8], white man$"))).to_have_count(12)
             if game in ["chess", "checkers"]:
                 page.locator(f'[data-cell="{48 if game == "chess" else 40}"]').click()
                 for shade in ["light", "dark"]:
@@ -291,6 +295,8 @@ with sync_playwright() as p, ExitStack() as cleanup:
                 page.locator('[data-cell="0"]').click()
                 page.locator('[data-cell="1"]').click()
                 expect(page.locator("#metric-moves")).to_have_text("2")
+                for disc in ["white disc", "black disc"]:
+                    expect(page.locator("#board").get_by_role("button", name=re.compile(rf"^[a-j]\d+, {disc}$"))).to_have_count(1)
                 check("#board .disc.black", game, "disc-edge")
                 check("#board .cell", game, "inset-focus")
                 check("#board .coord", game)

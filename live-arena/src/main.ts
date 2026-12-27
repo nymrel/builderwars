@@ -1,3 +1,4 @@
+import { cellName } from "./cell-names";
 import "./style.css";
 import "./competition.css";
 import "./launch.css";
@@ -890,20 +891,6 @@ const glyphs: Record<string, string> = {
   bn: "♞",
   bp: "♟",
 };
-const chessPieceNames: Record<string, string> = {
-  wk: "white king",
-  wq: "white queen",
-  wr: "white rook",
-  wb: "white bishop",
-  wn: "white knight",
-  wp: "white pawn",
-  bk: "black king",
-  bq: "black queen",
-  br: "black rook",
-  bb: "black bishop",
-  bn: "black knight",
-  bp: "black pawn",
-};
 function render() {
   refreshReadinessTargets();
   const active = document.activeElement as HTMLElement | null;
@@ -969,10 +956,7 @@ function render() {
           : p
             ? `<span class="disc ${p.toLowerCase() === "w" ? "white" : "black"}">${p === p.toUpperCase() ? "♛" : ""}</span>`
             : "";
-      const accessibleName = state.rules.kind === "chess"
-        ? `${coord}, ${p ? chessPieceNames[p] || "occupied" : "empty"}`
-        : `${coord} ${p || "empty"}`;
-      return `<button data-cell="${i}" class="cell ${(Math.floor(i / cols) + (i % cols)) % 2 ? "dark" : "light"} ${selected === i ? "selected" : ""} ${highlight ? "last" : ""} ${target ? "target" : ""}" aria-label="${esc(accessibleName)}" aria-disabled="${spectating || pending || state.over || agents[state.turn].kind !== "human"}">${piece}<span class="coord">${coord}</span></button>`;
+      return `<button data-cell="${i}" class="cell ${(Math.floor(i / cols) + (i % cols)) % 2 ? "dark" : "light"} ${selected === i ? "selected" : ""} ${highlight ? "last" : ""} ${target ? "target" : ""}" aria-label="${esc(cellName(i, state))}" aria-disabled="${spectating || pending || state.over || agents[state.turn].kind !== "human"}">${piece}<span class="coord">${coord}</span></button>`;
     })
     .join("");
   document
