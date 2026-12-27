@@ -48,7 +48,7 @@ export const duelMarkup = `<section id="duel" class="view" hidden aria-labelledb
   </dialog></section>`;
 
 export function mountDuel(options: { agent: () => Agent; models: () => Model[]; configure: () => void; useFree: () => void; rename: (name: string) => void;
-  enter: () => void; ensure: (agent: Agent) => void; share: (text: string, message: string) => Promise<void>;
+  enter: () => void; ensure: (agent: Agent) => void; share: (text: string, message: string, kind?: "replay") => Promise<import("./manual-share").ShareOutcome>;
   download: (name: string, value: unknown) => Promise<unknown> }) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   let invite = "", incomingId = "", working = false, wasActive = false;
@@ -139,7 +139,10 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
   };
   $("duel-help-close").onclick = () => $<HTMLDialogElement>("duel-help-dialog").close();
   $("duel-help-copy").onclick = async () => {
-    try { await options.share($<HTMLTextAreaElement>("duel-help-text").value, "Assistant message copied."); $("duel-help-status").textContent = "Copied. Paste this message into your assistant’s conversation."; }
+    try {
+      const result = await options.share($<HTMLTextAreaElement>("duel-help-text").value, "Assistant message copied.");
+      $("duel-help-status").textContent = result === "copied" ? "Copied. Paste this message into your assistant’s conversation." : "Share sheet closed.";
+    }
     catch { $("duel-help-status").textContent = "Copy wasn’t available. Select the message below and copy it manually."; $<HTMLTextAreaElement>("duel-help-text").select(); }
   };
   $("agent-dialog").addEventListener("close", () => render());
@@ -151,7 +154,10 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
     $<HTMLInputElement>("duel-link").value = invite; render();
   });
   $("duel-copy").onclick = () => void attempt(async () => {
-    try { await options.share(invite, "Duel invitation copied."); $("duel-status").textContent = "Invitation copied. Send it to your friend."; }
+    try {
+      const result = await options.share(invite, "Duel invitation copied.");
+      $("duel-status").textContent = result === "copied" ? "Invitation copied. Send it to your friend." : "Share sheet closed.";
+    }
     catch { report("Copy wasn’t available. Select your invitation, copy it and send it to your friend."); $<HTMLInputElement>("duel-link").select(); }
   });
   $("duel-join").onclick = () => void attempt(async () => {
@@ -165,8 +171,9 @@ export function mountDuel(options: { agent: () => Agent; models: () => Model[]; 
     if (!record) return;
     const encoded = await encodeReplay(record);
     if (encoded.length > 60000) throw Error("This replay is too large for a link. Download the replay instead.");
-    await options.share(`${publicLinkOrigin(location.origin)}/#replay=${encoded}`, "Duel replay copied.");
-    $("duel-status").textContent = "Replay link copied.";
+    const result = await options.share(`${publicLinkOrigin(location.origin)}/#replay=${encoded}`, "Duel replay copied.", "replay");
+    $("duel-status").textContent = result === "copied" ? "Replay link copied." :
+      result === "manual" ? "Copy the selected replay link manually." : "Share sheet closed.";
   });
   $("duel-download").onclick = () => void attempt(async () => {
     const record = room.view().record;
