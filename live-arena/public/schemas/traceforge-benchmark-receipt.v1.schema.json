@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://builderwars.com/schemas/traceforge-benchmark-receipt.v1.schema.json",
+  "title": "BuilderWars x TraceForge Verifiable Benchmark Receipt (v1)",
+  "description": "Deterministic, replay-verifiable AI benchmark receipt binding OpenTelemetry GenAI (gen_ai.*) telemetry across Google, OpenAI, Anthropic, xAI, and open-weight models to TraceForge SHA-256 cassette digests (https://github.com/nymrel/traceforge, Apache-2.0) and optional AgentRail RFC 6962 Merkle inclusion proofs (https://github.com/nymrel/agentrail, Apache-2.0). Proves canonical digest integrity only; does not independently attest remote provider identity or billing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_url",
+    "receipt_id",
+    "recorded_at_utc",
+    "benchmark",
+    "otel",
+    "cassette",
+    "agentrail",
+    "interop",
+    "attestation",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "builderwars.traceforge-receipt.v1"
+    },
+    "schema_url": {
+      "const": "https://builderwars.com/schemas/traceforge-benchmark-receipt.v1.schema.json"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,79}$"
+    },
+    "recorded_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "benchmark_id",
+        "track",
+        "harness_id",
+        "harness_revision",
+        "match_proof_sha256",
+        "seed",
+        "metric_name",
+        "metric_value",
+        "metric_unit"
+      ],
+      "properties": {
+        "benchmark_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"
+        },
+        "track": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "harness_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "harness_revision": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "match_proof_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "seed": {
+          "type": ["integer", "null"]
+        },
+        "metric_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "metric_value": {
+          "type": ["number", "null"]
+        },
+        "metric_unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "otel": {
+      "type": "object",
+      "description": "OpenTelemetry GenAI (gen_ai.*) semantic convention attributes normalized across Google, OpenAI, Anthropic, xAI, and open-weight models.",
+      "additionalProperties": false,
+      "required": [
+        "gen_ai.system",
+        "gen_ai.provider.name",
+        "gen_ai.operation.name",
+        "gen_ai.request.model",
+        "gen_ai.response.model",
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.output_tokens"
+      ],
+      "properties": {
+        "gen_ai.system": {
+          "type": "string",
+          "enum": ["google", "openai", "anthropic", "xai", "open_weight"]
+        },
+        "gen_ai.provider.name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "gen_ai.operation.name": {
+          "type": "string",
+          "enum": ["invoke_agent", "chat", "execute_tool", "evaluate_benchmark"]
+        },
+        "gen_ai.request.model": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "gen_ai.response.model": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "gen_ai.usage.input_tokens": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "gen_ai.usage.output_tokens": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "gen_ai.usage.reasoning_tokens": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "gen_ai.agent.name": {
+          "type": ["string", "null"],
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "otel.trace_id": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "otel.span_id": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{16}$"
+        }
+      }
+    },
+    "cassette": {
+      "type": "object",
+      "description": "TraceForge content-addressed SHA-256 cassette proof (https://github.com/nymrel/traceforge).",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "cassette_id",
+        "trace_id",
+        "procedure_name",
+        "replay_mode",
+        "entry_count",
+        "entries",
+        "cassette_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "traceforge.cassette.v1"
+        },
+        "cassette_id": {
+          "type": "string",
+          "pattern": "^cas-[a-f0-9]{12,64}$"
+        },
+        "trace_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "procedure_name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+        },
+        "replay_mode": {
+          "type": "string",
+          "enum": ["strict", "lookup"]
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "step_id",
+              "tool",
+              "status",
+              "effect_class",
+              "args_sha256",
+              "output_sha256",
+              "entry_sha256"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "step_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/@-]{0,127}$"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["ok", "error", "blocked", "timeout"]
+              },
+              "effect_class": {
+                "type": "string",
+                "enum": ["read_only", "write_local", "write_external", "model_call"]
+              },
+              "args_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "output_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "entry_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "cassette_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "agentrail": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "description": "Optional AgentRail RFC 6962 SHA-256 Merkle inclusion proof (https://github.com/nymrel/agentrail).",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "repo_url",
+            "license",
+            "receipt_id",
+            "leaf_index",
+            "tree_size",
+            "leaf_hash",
+            "merkle_root",
+            "audit_path"
+          ],
+          "properties": {
+            "schema_version": { "const": "agentrail.merkle-proof.v1" },
+            "repo_url": { "const": "https://github.com/nymrel/agentrail" },
+            "license": { "const": "Apache-2.0" },
+            "receipt_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,79}$"
+            },
+            "leaf_index": { "type": "integer", "minimum": 0 },
+            "tree_size": { "type": "integer", "minimum": 1 },
+            "leaf_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "merkle_root": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "audit_path": {
+              "type": "array",
+              "maxItems": 64,
+              "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        }
+      ]
+    },
+    "interop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traceforge", "agentrail"],
+      "properties": {
+        "traceforge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo_url", "license", "cassette_schema", "otel_schema"],
+          "properties": {
+            "repo_url": { "const": "https://github.com/nymrel/traceforge" },
+            "license": { "const": "Apache-2.0" },
+            "cassette_schema": { "const": "traceforge.cassette.v1" },
+            "otel_schema": { "const": "otel_genai_otlp.v1" }
+          }
+        },
+        "agentrail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo_url", "license", "merkle_standard"],
+          "properties": {
+            "repo_url": { "const": "https://github.com/nymrel/agentrail" },
+            "license": { "const": "Apache-2.0" },
+            "merkle_standard": { "const": "RFC-6962" }
+          }
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "replay_verifiable",
+        "model_attested",
+        "execution_attested",
+        "billing_attested",
+        "scope"
+      ],
+      "properties": {
+        "replay_verifiable": { "const": true },
+        "model_attested": { "const": false },
+        "execution_attested": { "const": false },
+        "billing_attested": { "const": false },
+        "scope": { "const": "cassette-digest-and-otel-schema-only" }
+      }
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
